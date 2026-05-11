@@ -1,0 +1,6 @@
+@CoinBackend_HostAddress = http://localhost:5030
+
+GET {{CoinBackend_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

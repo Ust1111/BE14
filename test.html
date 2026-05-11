@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Тест</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        button { margin: 10px; padding: 10px; cursor: pointer; }
+        pre { background: #f4f4f4; padding: 10px; border-radius: 5px; }
+        .error { color: red; }
+        .success { color: green; }
+    </style>
+</head>
+<body>
+    <div>
+        <h1>Тестирование CORS</h1>
+        <p>Порт бэкенда: <strong>5030</strong></p>
+        <p>Порт фронтенда: <strong id="port"></strong></p>
+    
+        <button onclick="testGet()">GET /api/Auth/me</button>
+        <button onclick="testPost()">POST /api/Auth/register</button>
+        <button onclick="testDelete()">DELETE /api/Auth/1</button>
+    </div>
+    
+    <div id="result">
+        <h3>Результат:</h3>
+        <pre id="output">Нажмите на кнопку для теста...</pre>
+    </div>
+    
+    <script>
+        const API_URL = 'http://localhost:5030/api';
+        document.getElementById('port').textContent = window.location.port || '80';
+        
+        async function testGet() {
+            showResult('Загрузка...');
+            try {
+                const response = await fetch(`${API_URL}/Auth/me`);
+                const data = await response.json();
+                showResult(JSON.stringify(data, null, 2), true);
+            } catch (error) {
+                showResult(`Ошибка: ${error.message}\n\nнет токена или CORS блокирует запрос`, false);
+            }
+        }
+        
+        async function testPost() {
+            showResult('Загрузка...');
+            try {
+                const response = await fetch(`${API_URL}/Auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: `test_${Date.now()}`,
+                        email: `test_${Date.now()}@test.com`,
+                        password: '123456'
+                    })
+                });
+                const data = await response.json();
+                showResult(JSON.stringify(data, null, 2), true);
+            } catch (error) {
+                showResult(`Ошибка CORS: ${error.message}\n\norigin не разрешён в политике CORS`, false);
+            }
+        }
+        
+        async function testDelete() {
+            showResult('Загрузка...');
+            try {
+                const response = await fetch(`${API_URL}/Auth/999`, {
+                    method: 'DELETE'
+                });
+                const data = await response.json();
+                showResult(JSON.stringify(data, null, 2), true);
+            } catch (error) {
+                showResult(`Ошибка: ${error.message}`, false);
+            }
+        }
+        
+        function showResult(text, isSuccess) {
+            const output = document.getElementById('output');
+            output.textContent = text;
+            output.className = isSuccess ? 'success' : 'error';
+        }
+    </script>
+</body>
+</html>
